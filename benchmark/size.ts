@@ -25,11 +25,21 @@ async function measure(entry: string): Promise<SizeStats> {
     ]);
 
     if (!rawBuild.success || !minBuild.success) {
-        throw new Error(`Failed to build ${entry}`);
+        const errors = [...rawBuild.logs, ...minBuild.logs]
+            .filter((log) => log.level === 'error')
+            .map((log) => log.message)
+            .join('\n');
+        throw new Error(`Failed to build ${entry}${errors ? `:\n${errors}` : ''}`);
     }
 
-    const raw = new Uint8Array(await rawBuild.outputs[0]!.arrayBuffer());
-    const minified = new Uint8Array(await minBuild.outputs[0]!.arrayBuffer());
+    const rawOutput = rawBuild.outputs[0];
+    const minifiedOutput = minBuild.outputs[0];
+    if (!rawOutput || !minifiedOutput) {
+        throw new Error(`Build for ${entry} produced no output`);
+    }
+
+    const raw = new Uint8Array(await rawOutput.arrayBuffer());
+    const minified = new Uint8Array(await minifiedOutput.arrayBuffer());
 
     return {
         brotli: brotliCompressSync(minified, {
@@ -42,12 +52,15 @@ async function measure(entry: string): Promise<SizeStats> {
     };
 }
 
-const [web, legacy] = await Promise.all([
-    measure('./src/index.ts'),
-    measure('./node_modules/csv-parser/index.js'),
-]);
+const parsers = [
+    { name: 'csv-stream-parser', entry: './src/index.ts' },
+    { name: 'papaparse', entry: 'papaparse' },
+    { name: 'csv-parser', entry: 'csv-parser' },
+    { name: 'csv-parse', entry: 'csv-parse' },
+];
 
-console.table({
-    'csv-stream-parser': web,
-    'csv-parser': legacy,
-});
+const measurements = await Promise.all(
+    parsers.map(async ({ name, entry }) => [name, await measure(entry)] as const),
+);
+
+console.table(Object.fromEntries(measurements));

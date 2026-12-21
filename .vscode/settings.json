@@ -12,5 +12,11 @@
                 "cmd": "bun lint --fix \"${file}\" && bun fmt --write \"${file}\""
             }
         ]
-    }
+    },
+    "github.copilot.chat.commitMessageGeneration.instructions": [
+        {
+            "text": "Never include a Co-authored-by trailer in commit messages."
+        }
+    ],
+    "git.showCoAuthoredBy": false
 }

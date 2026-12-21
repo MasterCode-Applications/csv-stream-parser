@@ -141,44 +141,31 @@ With `outputByteOffset: true`, each emitted value has this shape:
 
 ## Benchmarks
 
-The benchmark data below is from local Bun and Node.js runs. Results vary with
-runtime version, CPU, background load, and garbage collection. Use the included
-commands to reproduce the measurements on your machine.
+Streaming 100,000 rows (9.71 MB UTF-8 with quoted fields, escaped quotes, and embedded newlines):
 
-### Throughput
+| Parser                  |    Time     |      Rows / sec      |  Throughput   |        Speedup         |
+| :---------------------- | :---------: | :------------------: | :-----------: | :--------------------: |
+| **`csv-stream-parser`** | **99.4 ms** | **1,006,179 rows/s** | **97.7 MB/s** | **baseline (fastest)** |
+| `papaparse`             |  120.4 ms   |    830,552 rows/s    |   80.6 MB/s   |      1.21× slower      |
+| `csv-parser`            |  241.2 ms   |    414,533 rows/s    |   40.3 MB/s   |      2.43× slower      |
+| `csv-parse`             |  415.3 ms   |    240,783 rows/s    |   23.4 MB/s   |      4.18× slower      |
 
-The workload contains 100,000 rows (9.71 MB UTF-8) with quoted fields, escaped
-quotes, Unicode text, and embedded line breaks. The benchmark uses five
-measured runs after one warmup run and reports the best time for each parser.
-
-| Runtime     |                   `csv-stream-parser` |                          `csv-parser` | Relative result |
-| ----------- | ------------------------------------: | ------------------------------------: | --------------: |
-| Bun v1.5    | 114.7 ms · 871,956 rows/s · 84.7 MB/s | 315.9 ms · 316,522 rows/s · 30.7 MB/s |    2.75x faster |
-| Node.js v26 | 170.6 ms · 586,072 rows/s · 56.9 MB/s | 360.4 ms · 277,479 rows/s · 26.9 MB/s |    2.11x faster |
-
-Run the throughput benchmarks with:
-
-```sh
-bun bench
-bun bench:node
-bun bench:size
-```
+Run `bun bench` or `bun bench:node` to reproduce on your machine.
 
 ### Bundle size
 
-This compares in-memory browser-target builds of each entry point. The
+This compares in-memory browser-target builds of each package entry point. The
 compressed sizes use maximum-quality Brotli, Zstandard, and gzip compression.
 
-| Format               | `csv-stream-parser` | `csv-parser` |     Reduction |
-| -------------------- | ------------------: | -----------: | ------------: |
-| Minified + Brotli    |             1,358 B |     34,828 B | 25.6x smaller |
-| Minified + Zstandard |             1,499 B |     36,778 B | 24.5x smaller |
-| Minified + gzip      |             1,507 B |     39,036 B | 25.9x smaller |
-| Minified             |             3,496 B |    132,005 B | 37.8x smaller |
-| Unminified           |             7,874 B |    259,912 B | 33.0x smaller |
+| Parser               | Minified + Brotli | Minified + Zstandard | Minified + gzip | Minified | Unminified |
+| -------------------- | ----------------: | -------------------: | --------------: | -------: | ---------: |
+| `csv-stream-parser`  |          1,358 B  |             1,499 B  |       1,507 B   | 3,496 B  |  7,874 B   |
+| `papaparse`          |          6,366 B  |             6,862 B  |       6,981 B   | 19,045 B | 26,933 B   |
+| `csv-parser`         |         34,828 B  |            36,778 B  |      39,036 B   | 132,005 B| 259,922 B  |
+| `csv-parse`          |         40,800 B  |            43,022 B  |      45,711 B   | 160,637 B| 309,217 B  |
 
-The bundle-size benchmark was inspired by the original benchmark proposal for
-this project. It is implemented in [`benchmark/size.ts`](./benchmark/size.ts).
+Run `bun bench:size` to reproduce. The bundle-size benchmark is implemented in
+[`benchmark/size.ts`](./benchmark/size.ts).
 
 ## Compatibility with `csv-parser`
 
