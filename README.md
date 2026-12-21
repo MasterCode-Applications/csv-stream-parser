@@ -124,7 +124,7 @@ The main export is:
 
 ```ts
 parseCsv<T>(
-	options?: CsvParserOptions | readonly string[],
+    options?: CsvParserOptions | readonly string[],
 ): TransformStream<string | Uint8Array, T>;
 ```
 
