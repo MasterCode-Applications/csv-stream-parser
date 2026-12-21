@@ -1,5 +1,12 @@
 # csv-stream-parser
 
+[![npm version](https://img.shields.io/npm/v/csv-stream-parser.svg)](https://www.npmjs.com/package/csv-stream-parser)
+[![CI](https://github.com/MasterCode-Applications/csv-stream-parser/actions/workflows/ci.yml/badge.svg)](https://github.com/MasterCode-Applications/csv-stream-parser/actions/workflows/ci.yml)
+[![npm downloads](https://img.shields.io/npm/dm/csv-stream-parser.svg)](https://www.npmjs.com/package/csv-stream-parser)
+[![bundle size](https://img.shields.io/badge/bundle%20size-1.36%20kB%20Brotli-blue)](https://github.com/MasterCode-Applications/csv-stream-parser#bundle-size)
+
+[![Stand with Ukraine](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/banner2.svg)](https://stand-with-ukraine.pp.ua)
+
 > A zero-dependency streaming CSV parser for Web Streams.
 
 Parse CSV in browsers, Web Workers, Cloudflare Workers, Deno, Bun, and Node.js
