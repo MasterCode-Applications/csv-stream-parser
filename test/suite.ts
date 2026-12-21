@@ -49,6 +49,18 @@ export function registerCsvTests({ test, deepEqual, rejectsRangeError }: MiniTes
         ]);
     });
 
+    test('ignores empty lines before headers and between data rows', async () => {
+        const rows = await collect(
+            '\r\nname,age\r\n\r\nMax,28\r\n\r\nAnna,34\r\n\r\n',
+            undefined,
+            1,
+        );
+        deepEqual(rows, [
+            { name: 'Max', age: '28' },
+            { name: 'Anna', age: '34' },
+        ]);
+    });
+
     test('strips UTF-8 BOM at the start of the stream', async () => {
         const rows = await collect('\uFEFFname,value\nTest,42');
         deepEqual(rows, [{ name: 'Test', value: '42' }]);
@@ -97,6 +109,27 @@ export function registerCsvTests({ test, deepEqual, rejectsRangeError }: MiniTes
         ]);
     });
 
+    test('passes numeric string headers to mapValues when headers is false', async () => {
+        const calls: { header: string; index: number; value: string | Uint8Array }[] = [];
+        const rows = await collect('Ada,36\nGrace,28', {
+            headers: false,
+            mapValues: (args) => {
+                calls.push(args);
+                return args.value;
+            },
+        });
+        deepEqual(rows, [
+            { '0': 'Ada', '1': '36' },
+            { '0': 'Grace', '1': '28' },
+        ]);
+        deepEqual(calls, [
+            { header: '0', index: 0, value: 'Ada' },
+            { header: '1', index: 1, value: '36' },
+            { header: '0', index: 0, value: 'Grace' },
+            { header: '1', index: 1, value: '28' },
+        ]);
+    });
+
     test('uses explicitly provided header names and shorthand array', async () => {
         const expected = [
             { name: 'Max', age: '28' },
@@ -104,6 +137,28 @@ export function registerCsvTests({ test, deepEqual, rejectsRangeError }: MiniTes
         ];
         deepEqual(await collect('Max,28\nAnna,34', { headers: ['name', 'age'] }), expected);
         deepEqual(await collect('Max,28\nAnna,34', ['name', 'age']), expected);
+    });
+
+    test('maps explicitly supplied headers before parsing data', async () => {
+        const mappedHeaders: { header: string; index: number }[] = [];
+        let seenHeaders: string[] = [];
+        const rows = await collect('Max,28,secret', {
+            headers: ['Name', 'Age', 'Ignore'],
+            mapHeaders: (args) => {
+                mappedHeaders.push(args);
+                return args.header === 'Ignore' ? null : args.header.toLowerCase();
+            },
+            onHeaders: (headers) => {
+                seenHeaders = headers;
+            },
+        });
+        deepEqual(mappedHeaders, [
+            { header: 'Name', index: 0 },
+            { header: 'Age', index: 1 },
+            { header: 'Ignore', index: 2 },
+        ]);
+        deepEqual(seenHeaders, ['name', 'age']);
+        deepEqual(rows, [{ name: 'Max', age: '28' }]);
     });
 
     test('assigns _N keys for extra columns and omits missing trailing columns', async () => {
@@ -173,11 +228,21 @@ export function registerCsvTests({ test, deepEqual, rejectsRangeError }: MiniTes
         await rejectsRangeError(() => collect('emoji\n😀😀😀😀😀', { maxRowBytes: 15 }));
     });
 
-    test('safely defines __proto__ and constructor without prototype pollution', async () => {
-        const rows = await collect('__proto__,constructor,name\npolluted,hacked,Max');
+    test('preserves special headers as own properties without prototype pollution', async () => {
+        const rows = await collect(
+            '__proto__,constructor,prototype,name\npolluted,hacked,value,Max',
+        );
         deepEqual(rows[0]?.name, 'Max');
-        deepEqual(Object.prototype, {});
-        deepEqual(Object.getOwnPropertyDescriptor(rows[0], '__proto__')?.value, 'polluted');
+        deepEqual(Object.getPrototypeOf(rows[0]), Object.prototype);
+        for (const [key, value] of [
+            ['__proto__', 'polluted'],
+            ['constructor', 'hacked'],
+            ['prototype', 'value'],
+        ] as const) {
+            const descriptor = Object.getOwnPropertyDescriptor(rows[0], key);
+            deepEqual(descriptor?.value, value);
+            deepEqual(descriptor?.enumerable, true);
+        }
     });
 }
 

@@ -157,26 +157,32 @@ Run `bun bench` or `bun bench:node` to reproduce on your machine.
 This compares in-memory browser-target builds of each package entry point. The
 compressed sizes use maximum-quality Brotli, Zstandard, and gzip compression.
 
-| Parser               | Minified + Brotli | Minified + Zstandard | Minified + gzip | Minified | Unminified |
-| -------------------- | ----------------: | -------------------: | --------------: | -------: | ---------: |
-| `csv-stream-parser`  |          1,358 B  |             1,499 B  |       1,507 B   | 3,496 B  |  7,874 B   |
-| `papaparse`          |          6,366 B  |             6,862 B  |       6,981 B   | 19,045 B | 26,933 B   |
-| `csv-parser`         |         34,828 B  |            36,778 B  |      39,036 B   | 132,005 B| 259,922 B  |
-| `csv-parse`          |         40,800 B  |            43,022 B  |      45,711 B   | 160,637 B| 309,217 B  |
+| Parser              | Minified + Brotli | Minified + Zstandard | Minified + gzip |  Minified | Unminified |
+| ------------------- | ----------------: | -------------------: | --------------: | --------: | ---------: |
+| `csv-stream-parser` |           1,358 B |              1,499 B |         1,507 B |   3,496 B |    7,874 B |
+| `papaparse`         |           6,366 B |              6,862 B |         6,981 B |  19,045 B |   26,933 B |
+| `csv-parser`        |          34,828 B |             36,778 B |        39,036 B | 132,005 B |  259,922 B |
+| `csv-parse`         |          40,800 B |             43,022 B |        45,711 B | 160,637 B |  309,217 B |
 
 Run `bun bench:size` to reproduce. The bundle-size benchmark is implemented in
 [`benchmark/size.ts`](./benchmark/size.ts).
 
-## Compatibility with `csv-parser`
+## Differences from `csv-parser`
 
-The CSV options and row semantics are intentionally familiar to users of
-`csv-parser`. The integration API is deliberately different:
+The option names and common CSV behavior are familiar to users of
+`csv-parser`, but some differences are intentional:
 
-- Web `TransformStream` and `pipeThrough()` instead of Node.js `Transform` and
-  `pipe()`
-- `Uint8Array` instead of `Buffer` when `raw` is enabled
-- `onHeaders` callback instead of the Node.js `headers` event
-- No Node.js stream events or CLI
+- Empty lines are ignored instead of emitting empty objects.
+- `mapHeaders` also applies to explicitly supplied headers.
+- With `headers: false`, `mapValues` receives the numeric column key as a string
+  (such as `'0'`) instead of `undefined`.
+- Headers named `__proto__`, `constructor`, or `prototype` are preserved as
+  safe own properties instead of being discarded.
+- The integration uses Web `TransformStream` and `pipeThrough()` rather than
+  Node.js `Transform` and `pipe()`.
+- Raw values are `Uint8Array` rather than `Buffer`, and `onHeaders` is used
+  instead of the Node.js `headers` event.
+- Node.js stream events and the `csv-parser` CLI are not provided.
 
 This package is a portable Web Streams implementation, not a drop-in
 replacement for the Node.js package.
