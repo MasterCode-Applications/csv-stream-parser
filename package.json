@@ -1,0 +1,65 @@
+{
+    "name": "csv-stream-parser",
+    "version": "1.0.0",
+    "description": "Tiny, zero-dependency streaming CSV parser built on Web Streams",
+    "author": {
+        "name": "MasterCode-Applications",
+        "url": "https://mastercode-applications.de",
+        "email": "Info@MasterCode-Applications.de"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/MasterCode-Applications/csv-stream-parser.git"
+    },
+    "homepage": "https://github.com/MasterCode-Applications/csv-stream-parser",
+    "bugs": "https://github.com/MasterCode-Applications/csv-stream-parser/issues",
+    "type": "module",
+    "sideEffects": false,
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "default": "./dist/index.js"
+        }
+    },
+    "files": [
+        "dist",
+        "API.md"
+    ],
+    "compilerOptions": {
+        "strict": true,
+        "noUncheckedIndexedAccess": true,
+        "lib": [
+            "esnext",
+            "dom",
+            "dom.iterable"
+        ]
+    },
+    "scripts": {
+        "verify": "bun fmt && bun lint && bun run build && bun run test",
+        "test": "bun lint && bun fmt --check && bun check && bun test test/bun.test.ts test/worker.test.ts test/node.test.ts test/deno.test.ts test/cloudflare.test.ts test/browser.test.ts",
+        "build": "rm -rf dist && bun build ./src/index.ts --outdir ./dist --target browser --format esm --dts && rm -f dist/index.aot.ts",
+        "prepublishOnly": "bun run verify",
+        "bench": "bun run build && bun run benchmark/bench.ts",
+        "bench:node": "bun run build && node benchmark/bench.ts",
+        "bench:size": "bun run benchmark/size.ts"
+    },
+    "devDependencies": {
+        "@types/bun": "^1.5.0",
+        "csv-parser": "^3.2.1",
+        "typescript": "^7.1.2",
+        "workerd": "^1.20261217.1"
+    },
+    "keywords": [
+        "csv",
+        "parser",
+        "stream",
+        "transform-stream",
+        "web-streams",
+        "zero-dependency",
+        "edge",
+        "bun",
+        "deno",
+        "esm"
+    ],
+    "license": "MIT"
+}

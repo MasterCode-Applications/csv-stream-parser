@@ -1,0 +1,18 @@
+[lint]
+typeAware = true
+
+[lint.categories]
+correctness = "error"
+suspicious = "error"
+perf = "warn"
+
+[lint.rules]
+"unicorn/prefer-node-protocol" = "error"
+"unicorn/prefer-string-slice" = "error"
+"unicorn/no-array-for-each" = "error"
+
+[fmt]
+useTabs = false
+tabWidth = 4
+singleQuote = true
+printWidth = 100

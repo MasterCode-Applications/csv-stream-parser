@@ -1,0 +1,16 @@
+{
+    "prettier.enable": false,
+    "editor.formatOnSave": false,
+    "editor.detectIndentation": false,
+    "editor.insertSpaces": true,
+    "editor.tabSize": 4,
+    "emeraldwalk.runonsave": {
+        "commands": [
+            {
+                "match": "\\.tsx?$",
+                "isAsync": false,
+                "cmd": "bun lint --fix \"${file}\" && bun fmt --write \"${file}\""
+            }
+        ]
+    }
+}
