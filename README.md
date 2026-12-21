@@ -44,6 +44,8 @@ deno add npm:csv-stream-parser
 
 ## Usage
 
+**[Documentation & API Reference](./API.md)** · **[Benchmarks](#benchmarks)** · **[Examples](./examples)**
+
 ### Parse a fetch response
 
 ```ts
