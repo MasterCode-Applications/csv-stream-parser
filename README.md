@@ -109,6 +109,11 @@ for await (const { row, byteOffset } of stream) {
 }
 ```
 
+## Integrations
+
+Runnable examples for Bun, Node.js, Deno, browsers, and Cloudflare Workers are
+available in [`examples/`](./examples/).
+
 ## API
 
 See the [API reference](./API.md) for all options, types, output shapes, and

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>csv-stream-parser browser example</title>
+    </head>
+    <body>
+        <h1>csv-stream-parser</h1>
+        <pre id="output">Parsing...</pre>
+
+        <script type="module">
+            import { parseCsv } from 'https://cdn.jsdelivr.net/npm/csv-stream-parser@1.0.0/dist/index.js';
+
+            const csv = 'name,age,city\nAda,36,London\nGrace,28,New York';
+
+            const parser = parseCsv({
+                mapValues: function ({ header, index, value }) {
+                    if (header === 'age') return Number(value);
+                    return value;
+                },
+            });
+            const rows = new Response(csv).body.pipeThrough(parser);
+            const parsedRows = [];
+
+            for await (const row of rows) {
+                parsedRows.push(row);
+            }
+
+            document.querySelector('#output').textContent = JSON.stringify(parsedRows, null, 2);
+        </script>
+    </body>
+</html>
