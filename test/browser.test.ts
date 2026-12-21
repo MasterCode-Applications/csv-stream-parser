@@ -3,7 +3,11 @@ import { fileURLToPath } from 'node:url';
 import { assertSuiteReport, parseSuiteReport } from './helpers/run-runner.ts';
 
 const RUNNER_ENTRY = fileURLToPath(new URL('./runners/browser.runner.ts', import.meta.url));
-const hasBunWebView = typeof Bun !== 'undefined' && typeof Bun.WebView === 'function';
+// Bun.WebView requires a native Linux WebView unavailable on GitHub's headless runner.
+const hasBunWebView =
+    typeof Bun !== 'undefined' &&
+    typeof Bun.WebView === 'function' &&
+    !(process.env.CI === 'true' && process.platform === 'linux');
 
 await describe('Browser runtime', () => {
     void test(
