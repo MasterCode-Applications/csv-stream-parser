@@ -1,3 +1,4 @@
+import { parseCsv } from '../../dist/index.js';
 import { runSuiteAsJson } from '../suite.ts';
 
 declare const Deno: {
@@ -5,7 +6,7 @@ declare const Deno: {
     exit(code?: number): never;
 };
 
-const report = await runSuiteAsJson(`Deno v${Deno.version.deno}`);
+const report = await runSuiteAsJson(`Deno v${Deno.version.deno}`, parseCsv);
 console.log(JSON.stringify(report));
 if (report.failed > 0) {
     Deno.exit(1);

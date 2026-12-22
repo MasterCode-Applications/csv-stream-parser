@@ -1,0 +1,9 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "paths": {
+            "csv-stream-parser": ["./src/index.ts"]
+        }
+    },
+    "include": ["src", "test", "prebuild.d.ts"]
+}

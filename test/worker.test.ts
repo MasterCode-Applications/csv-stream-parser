@@ -48,6 +48,7 @@ if (isMainThread) {
         });
     });
 } else {
+    const { parseCsv } = await import('../dist/index.js');
     const { runSuiteAsJson } = await import('./suite.ts');
 
     const runtimeName =
@@ -55,7 +56,7 @@ if (isMainThread) {
             ? `Worker (Bun v${Bun.version})`
             : `Worker (Node.js ${process.version})`;
 
-    const report = await runSuiteAsJson(runtimeName);
+    const report = await runSuiteAsJson(runtimeName, parseCsv);
     console.log(JSON.stringify(report));
     if (report.failed > 0) {
         process.exit(1);

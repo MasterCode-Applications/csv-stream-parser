@@ -150,7 +150,7 @@ Streaming 100,000 rows (9.71 MB UTF-8 with quoted fields, escaped quotes, and em
 | `csv-parser`            |  241.2 ms   |    414,533 rows/s    |   40.3 MB/s   |      2.43× slower      |
 | `csv-parse`             |  415.3 ms   |    240,783 rows/s    |   23.4 MB/s   |      4.18× slower      |
 
-Run `bun bench` or `bun bench:node` to reproduce on your machine.
+Run `bun bench` to reproduce on your machine using Bun.
 
 ### Bundle size
 
@@ -164,7 +164,7 @@ compressed sizes use maximum-quality Brotli, Zstandard, and gzip compression.
 | `csv-parser`        |          34,828 B |             36,778 B |        39,036 B | 132,005 B |  259,922 B |
 | `csv-parse`         |          40,800 B |             43,022 B |        45,711 B | 160,637 B |  309,217 B |
 
-Run `bun bench:size` to reproduce. The bundle-size benchmark is implemented in
+Run `bun bench` to reproduce. The bundle-size benchmark is implemented in
 [`benchmark/size.ts`](./benchmark/size.ts).
 
 ## Differences from `csv-parser`
@@ -194,11 +194,21 @@ bun install
 bun verify
 ```
 
-Run the benchmark in Bun or Node.js:
+`bun run test` checks formatting, lint, and types, builds the package, and runs
+the runtime tests against the build. `bun verify` also runs the source tests and
+checks the coverage report in `coverage/lcov.info`. Run `bun run test:coverage`
+to run only the source tests and generate that report without a build. CI runs
+the full runtime tests as well as this separate source coverage test; its browser
+test runs on Windows because Bun.WebView is skipped on headless Linux CI.
+Coverage measures the suite running against the source in Bun; the other runtime
+tests verify the built package but do not contribute to that report.
+Before the build, type-aware linting resolves built-package imports using source
+types. After the build, the full type check also verifies the generated types.
+
+Run the benchmarks in Bun:
 
 ```sh
 bun bench
-bun bench:node
 ```
 
 The benchmark is environment-dependent and should be used for relative

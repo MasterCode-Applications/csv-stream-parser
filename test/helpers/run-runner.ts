@@ -75,7 +75,7 @@ export function assertSuiteReport(report: SuiteReport): void {
                 const location =
                     failure.stack
                         .split(/\r?\n/)
-                        .find((line) => line.includes('suite.ts'))
+                        .find((line) => /(?:suite\.ts|[\\/]cases[\\/])/.test(line))
                         ?.trim() ?? '';
                 return [`  ✗ ${failure.name}`, location ? `    ${location}` : '', failure.message]
                     .filter(Boolean)
