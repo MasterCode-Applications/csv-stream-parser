@@ -1,3 +1,5 @@
+[![Stand with Ukraine](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/banner2.svg)](https://stand-with-ukraine.pp.ua)
+
 # csv-stream-parser
 
 [![npm version](https://img.shields.io/npm/v/csv-stream-parser.svg)](https://www.npmjs.com/package/csv-stream-parser)
@@ -6,9 +8,8 @@
 [![Socket](https://badge.socket.dev/npm/package/csv-stream-parser)](https://socket.dev/npm/package/csv-stream-parser)
 [![GitHub stars](https://img.shields.io/github/stars/MasterCode-Applications/csv-stream-parser.svg)](https://github.com/MasterCode-Applications/csv-stream-parser)
 [![npm downloads](https://img.shields.io/npm/dm/csv-stream-parser.svg)](https://www.npmjs.com/package/csv-stream-parser)
-[![bundle size](https://img.shields.io/badge/bundle%20size-1.36%20kB%20Brotli-blue)](https://github.com/MasterCode-Applications/csv-stream-parser#bundle-size)
+[![brotli size](https://img.shields.io/badge/min%2Bbrotli-1.36%20kB-blue)](https://github.com/MasterCode-Applications/csv-stream-parser#bundle-size)
 
-[![Stand with Ukraine](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/banner2.svg)](https://stand-with-ukraine.pp.ua)
 
 > A zero-dependency streaming CSV parser for Web Streams.
 
