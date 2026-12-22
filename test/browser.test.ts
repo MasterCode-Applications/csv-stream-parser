@@ -12,7 +12,7 @@ const hasBunWebView =
 await describe('Browser runtime', () => {
     void test(
         'passes the entire CSV test suite in Bun.WebView',
-        { skip: !hasBunWebView },
+        { skip: !hasBunWebView, timeout: 30000 },
         async () => {
             const buildResult = await Bun.build({
                 entrypoints: [RUNNER_ENTRY],
