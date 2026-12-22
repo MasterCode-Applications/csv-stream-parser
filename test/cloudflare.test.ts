@@ -1,18 +1,22 @@
 import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { assertSuiteReport, parseSuiteReport } from './helpers/run-runner.ts';
 
-const WORKERD_BIN = fileURLToPath(
-    new URL(
-        process.platform === 'win32'
-            ? '../node_modules/.bin/workerd.exe'
-            : '../node_modules/.bin/workerd',
-        import.meta.url,
-    ),
-);
+const workerdModule: unknown = createRequire(import.meta.url)('workerd');
+if (
+    typeof workerdModule !== 'object' ||
+    workerdModule === null ||
+    !('default' in workerdModule) ||
+    typeof workerdModule.default !== 'string'
+) {
+    throw new TypeError('Expected workerd to resolve to a binary path');
+}
+const WORKERD_BIN = workerdModule.default;
 const RUNNER_ENTRY = fileURLToPath(new URL('./runners/cloudflare.runner.ts', import.meta.url));
 const TMP_DIR = fileURLToPath(new URL('../.tmp-workerd', import.meta.url));
 
@@ -73,6 +77,7 @@ await describe('Cloudflare Workers runtime', () => {
                 writeFileSync(capnpPath, capnpConfig, 'utf8');
 
                 const child = spawn(WORKERD_BIN, ['serve', capnpPath], { stdio: 'pipe' });
+                const childClosed = once(child, 'close');
 
                 try {
                     const response = await fetchWithRetry(`http://127.0.0.1:${port}/`);
@@ -83,7 +88,10 @@ await describe('Cloudflare Workers runtime', () => {
                     }
                     assertSuiteReport(report);
                 } finally {
-                    child.kill();
+                    if (child.exitCode === null && child.signalCode === null) {
+                        child.kill();
+                    }
+                    await childClosed;
                 }
             } finally {
                 if (existsSync(TMP_DIR)) {
