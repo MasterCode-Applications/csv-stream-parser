@@ -1,3 +1,4 @@
+import type { ByteOffsetRow } from '../../src/index.ts';
 import type { MiniTestApi } from '../suite.ts';
 
 export function registerParsingTests({ test, deepEqual, collect, parseCsv }: MiniTestApi): void {
@@ -47,6 +48,57 @@ export function registerParsingTests({ test, deepEqual, collect, parseCsv }: Min
             rows.push(row);
         }
         deepEqual(rows, [{ row: { name: 'Max' }, byteOffset: 8 }]);
+    });
+
+    test('counts a UTF-8 BOM in byte offsets even when split across chunks', async () => {
+        const bytes = new TextEncoder().encode('\uFEFFname\nZoë\nMax\n');
+        const expected = [
+            { row: { name: 'Zoë' }, byteOffset: 8 },
+            { row: { name: 'Max' }, byteOffset: 13 },
+        ];
+        const results = await Promise.all(
+            [1, 2, bytes.length].map((chunkSize) =>
+                collect<ByteOffsetRow<{ name: string }>>(
+                    bytes,
+                    { outputByteOffset: true },
+                    chunkSize,
+                ),
+            ),
+        );
+        for (const rows of results) {
+            deepEqual(rows, expected);
+        }
+    });
+
+    test('recognizes a leading BOM after empty chunks', async () => {
+        const source = new ReadableStream<string | Uint8Array>({
+            start(controller) {
+                controller.enqueue('');
+                controller.enqueue(new Uint8Array());
+                controller.enqueue('\uFEFFname\nMax\n');
+                controller.close();
+            },
+        });
+        const rows = [];
+        for await (const row of source.pipeThrough(parseCsv({ outputByteOffset: true }))) {
+            rows.push(row);
+        }
+        deepEqual(rows, [{ row: { name: 'Max' }, byteOffset: 8 }]);
+    });
+
+    test('preserves a BOM within data when switching from string to byte chunks', async () => {
+        const source = new ReadableStream<string | Uint8Array>({
+            start(controller) {
+                controller.enqueue('name\n');
+                controller.enqueue(new TextEncoder().encode('\uFEFFMax\n'));
+                controller.close();
+            },
+        });
+        const rows = [];
+        for await (const row of source.pipeThrough(parseCsv({ outputByteOffset: true }))) {
+            rows.push(row);
+        }
+        deepEqual(rows, [{ row: { name: '\uFEFFMax' }, byteOffset: 5 }]);
     });
 
     test('handles commas, newlines, and escaped quotes inside quoted fields', async () => {

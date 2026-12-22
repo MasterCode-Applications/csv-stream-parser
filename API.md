@@ -193,7 +193,8 @@ Wrap each emitted data row as:
 ```
 
 `byteOffset` is the zero-based UTF-8 byte position where the row began in the
-input stream. The header row is not emitted.
+input stream, including the bytes of a leading UTF-8 BOM if present. The header
+row is not emitted.
 
 ### `mapHeaders`
 

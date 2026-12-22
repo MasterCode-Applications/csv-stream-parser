@@ -74,13 +74,14 @@ export function parseCsv(
         headers: initialHeaders,
     };
 
-    const decoder = new TextDecoder('utf-8');
+    // Preserve the BOM so its bytes can be included in row offsets.
+    const decoder = new TextDecoder('utf-8', { ignoreBOM: true });
 
     return new TransformStream<string | Uint8Array, OutputRow | ByteOffsetRow>({
         transform(chunk, controller) {
             let text = typeof chunk === 'string' ? chunk : decoder.decode(chunk, { stream: true });
 
-            if (state.isFirstChunk) {
+            if (state.isFirstChunk && text.length > 0) {
                 state.isFirstChunk = false;
                 if (text.startsWith('\uFEFF')) {
                     text = text.slice(1);
