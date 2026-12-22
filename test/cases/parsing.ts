@@ -1,6 +1,6 @@
 import type { MiniTestApi } from '../suite.ts';
 
-export function registerParsingTests({ test, deepEqual, collect }: MiniTestApi): void {
+export function registerParsingTests({ test, deepEqual, collect, parseCsv }: MiniTestApi): void {
     test('parses basic CSV with header row', async () => {
         const rows = await collect('name,age,city\nMax,28,Berlin\nAnna,34,Munich');
         deepEqual(rows, [
@@ -32,6 +32,21 @@ export function registerParsingTests({ test, deepEqual, collect }: MiniTestApi):
     test('strips UTF-8 BOM at the start of the stream', async () => {
         const rows = await collect('\uFEFFname,value\nTest,42');
         deepEqual(rows, [{ name: 'Test', value: '42' }]);
+    });
+
+    test('strips a BOM from string chunks and includes its bytes in row offsets', async () => {
+        const source = new ReadableStream<string>({
+            start(controller) {
+                controller.enqueue('\uFEFFname\n');
+                controller.enqueue('Max\n');
+                controller.close();
+            },
+        });
+        const rows = [];
+        for await (const row of source.pipeThrough(parseCsv({ outputByteOffset: true }))) {
+            rows.push(row);
+        }
+        deepEqual(rows, [{ row: { name: 'Max' }, byteOffset: 8 }]);
     });
 
     test('handles commas, newlines, and escaped quotes inside quoted fields', async () => {

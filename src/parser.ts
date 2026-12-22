@@ -110,10 +110,6 @@ function emitRow(
 }
 
 function assertRowByteLimit(slice: string, maxRowBytes: number): void {
-    if (!Number.isFinite(maxRowBytes)) {
-        return;
-    }
-
     // Fast path: UTF-8 byte length is at most 3x UTF-16 code unit length
     if (slice.length * 3 <= maxRowBytes) {
         return;

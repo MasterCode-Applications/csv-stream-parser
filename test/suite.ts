@@ -8,6 +8,7 @@ export interface MiniTestApi {
     deepEqual: (actual: unknown, expected: unknown) => void;
     rejectsRangeError: (fn: () => Promise<unknown>) => Promise<void>;
     collect: ReturnType<typeof createCollector>;
+    parseCsv: Parameters<typeof createCollector>[0];
 }
 
 export function registerCsvTests(api: MiniTestApi): void {
@@ -67,6 +68,7 @@ export async function runSuiteAsJson(
 
     registerCsvTests({
         collect: createCollector(parser),
+        parseCsv: parser,
         test(name, fn) {
             tasks.push({ name, fn });
         },

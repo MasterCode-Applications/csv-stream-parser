@@ -23,6 +23,13 @@ export function registerOptionTests({
         ]);
     });
 
+    test('ignores rows with a custom comment prefix', async () => {
+        const rows = await collect('// comment\nname\n// another comment\nMax', {
+            skipComments: '//',
+        });
+        deepEqual(rows, [{ name: 'Max' }]);
+    });
+
     test('transforms headers and values using object callbacks', async () => {
         const rows = await collect<{ name: string; age: number }>(
             ' Name , Age , Ignore \nMax,28,x',
@@ -67,6 +74,16 @@ export function registerOptionTests({
             { row: { name: 'Max', city: 'Berlin' }, byteOffset: 10 },
             { row: { name: 'Anna', city: 'München' }, byteOffset: 21 },
         ]);
+    });
+
+    test('tracks UTF-8 offsets and enforces row limits with a custom newline', async () => {
+        const options = { newline: '|', outputByteOffset: true, maxRowBytes: 5 } as const;
+        const rows = await collect<ByteOffsetRow<{ name: string }>>('name|Zoë|Max|', options, 100);
+        deepEqual(rows, [
+            { row: { name: 'Zoë' }, byteOffset: 5 },
+            { row: { name: 'Max' }, byteOffset: 10 },
+        ]);
+        await rejectsRangeError(() => collect('name|too long|', options, 100));
     });
 
     test('throws RangeError on strict mismatch or maxRowBytes overflow', async () => {

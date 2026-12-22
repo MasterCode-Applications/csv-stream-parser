@@ -21,7 +21,7 @@ await describe('Browser runtime', () => {
             });
 
             const bundleCode = await buildResult.outputs[0]!.text();
-            const html = `<!doctype html><html><head><script type="module">${bundleCode}</script></head><body></body></html>`;
+            const html = `<!doctype html><html><head><meta charset="utf-8"><script type="module">${bundleCode}</script></head><body></body></html>`;
             const dataUrl = `data:text/html;base64,${Buffer.from(html, 'utf8').toString('base64')}`;
 
             const view = new Bun.WebView({

@@ -2,6 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/csv-stream-parser.svg)](https://www.npmjs.com/package/csv-stream-parser)
 [![CI](https://github.com/MasterCode-Applications/csv-stream-parser/actions/workflows/ci.yml/badge.svg)](https://github.com/MasterCode-Applications/csv-stream-parser/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/github/MasterCode-Applications/csv-stream-parser/branch/main/graph/badge.svg)](https://app.codecov.io/github/MasterCode-Applications/csv-stream-parser)
 [![GitHub stars](https://img.shields.io/github/stars/MasterCode-Applications/csv-stream-parser.svg)](https://github.com/MasterCode-Applications/csv-stream-parser)
 [![npm downloads](https://img.shields.io/npm/dm/csv-stream-parser.svg)](https://www.npmjs.com/package/csv-stream-parser)
 [![bundle size](https://img.shields.io/badge/bundle%20size-1.36%20kB%20Brotli-blue)](https://github.com/MasterCode-Applications/csv-stream-parser#bundle-size)
