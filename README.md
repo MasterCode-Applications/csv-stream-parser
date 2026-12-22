@@ -216,6 +216,17 @@ bun bench
 The benchmark is environment-dependent and should be used for relative
 comparisons, not as a fixed performance guarantee.
 
+### Releasing
+
+The npm package uses trusted publishing from the `release.yml` GitHub Actions
+workflow. Configure that workflow as a trusted publisher on npm and allow
+`npm publish`; no npm publish token is needed.
+
+Commit the package version and push a matching stable tag, for example
+`v1.0.1` for version `1.0.1`. The release workflow runs CI, including the
+Windows browser test, before building and publishing the package. Pre-release
+tags and tags that do not match `package.json` are rejected.
+
 ## License
 
 MIT
