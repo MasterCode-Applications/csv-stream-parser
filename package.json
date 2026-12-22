@@ -38,7 +38,7 @@
         "verify": "bun run test && bun run test:coverage",
         "check:prebuild": "bun fmt --check && bun lint --tsconfig tsconfig.prebuild.json && bun check --project tsconfig.prebuild.json",
         "test": "bun run check:prebuild && bun run build && bun check && bun test test/bun.test.ts test/worker.test.ts test/node.test.ts test/deno.test.ts test/cloudflare.test.ts test/browser.test.ts",
-        "test:coverage": "bun test test/source.test.ts --coverage --coverage-reporter=lcov && bun run test/helpers/check-coverage.ts",
+        "test:coverage": "bun test test/source.test.ts --coverage --coverage-reporter=text --coverage-reporter=lcov && bun run test/helpers/check-coverage.ts",
         "build": "rm -rf dist && bun build ./src/index.ts --outdir ./dist --target browser --format esm --dts --sourcemap=external && rm -f dist/index.aot.ts",
         "bench": "bun run build && bun benchmark/bench.ts && bun benchmark/size.ts"
     },

@@ -3,6 +3,7 @@
 [![npm version](https://img.shields.io/npm/v/csv-stream-parser.svg)](https://www.npmjs.com/package/csv-stream-parser)
 [![CI](https://github.com/MasterCode-Applications/csv-stream-parser/actions/workflows/ci.yml/badge.svg)](https://github.com/MasterCode-Applications/csv-stream-parser/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/github/MasterCode-Applications/csv-stream-parser/branch/main/graph/badge.svg)](https://app.codecov.io/github/MasterCode-Applications/csv-stream-parser)
+[![Socket](https://badge.socket.dev/npm/package/csv-stream-parser)](https://socket.dev/npm/package/csv-stream-parser)
 [![GitHub stars](https://img.shields.io/github/stars/MasterCode-Applications/csv-stream-parser.svg)](https://github.com/MasterCode-Applications/csv-stream-parser)
 [![npm downloads](https://img.shields.io/npm/dm/csv-stream-parser.svg)](https://www.npmjs.com/package/csv-stream-parser)
 [![bundle size](https://img.shields.io/badge/bundle%20size-1.36%20kB%20Brotli-blue)](https://github.com/MasterCode-Applications/csv-stream-parser#bundle-size)
@@ -196,8 +197,8 @@ bun verify
 ```
 
 `bun run test` checks formatting, lint, and types, builds the package, and runs
-the runtime tests against the build. `bun verify` also runs the source tests and
-checks the coverage report in `coverage/lcov.info`. Run `bun run test:coverage`
+the runtime tests against the build. `bun verify` also runs the source tests,
+prints coverage and uncovered lines, and checks `coverage/lcov.info`. Run `bun run test:coverage`
 to run only the source tests and generate that report without a build. CI runs
 the full runtime tests as well as this separate source coverage test; its browser
 test runs on Windows because Bun.WebView is skipped on headless Linux CI.
